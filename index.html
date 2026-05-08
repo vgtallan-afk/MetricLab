@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070b12" />
+  <meta name="description" content="App desktop para análise de métricas de campanhas e anúncios com CSV, gráficos, metas e recomendações." />
+  <title>MetricLab — Análise de Campanhas</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="background-grid" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Resumo do aplicativo">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <h1>MetricLab</h1>
+          <p>Análise de campanhas</p>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Atalhos da tela principal">
+        <a href="#upload" class="active"><span>📥</span><strong>Importar CSV</strong><small>Dados da campanha</small></a>
+        <a href="#dashboard"><span>📊</span><strong>Dashboard</strong><small>Métricas e gráficos</small></a>
+        <a href="#goals"><span>🎯</span><strong>Metas</strong><small>Objetivos práticos</small></a>
+        <a href="#recommendations"><span>🧠</span><strong>Recomendações</strong><small>O que melhorar</small></a>
+        <a href="#report"><span>📄</span><strong>Relatório</strong><small>PDF ou CSV</small></a>
+      </nav>
+
+      <div class="side-card">
+        <strong>Feito para desktop</strong>
+        <p>Uma tela principal, leitura clara e decisões rápidas para CTR, CPA, ROI, CVR, CPC e margem.</p>
+      </div>
+    </aside>
+
+    <main>
+      <section class="hero card">
+        <div>
+          <span class="eyebrow">CSV + MÉTRICAS + DECISÃO</span>
+          <h2>Analise campanhas sem virar refém de planilha.</h2>
+          <p class="lead">Arraste um CSV de campanhas/anúncios, veja os cálculos automáticos, compare resultados, configure metas e receba recomendações práticas do que fazer agora.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#upload">Importar CSV</a>
+            <button class="btn ghost" id="loadSampleBtn" type="button">Carregar exemplo</button>
+          </div>
+        </div>
+        <div class="hero-panel">
+          <span>Diagnóstico atual</span>
+          <strong id="heroDecision">Aguardando dados</strong>
+          <p id="heroDecisionText">Importe um arquivo CSV ou carregue o exemplo para ver o painel funcionando.</p>
+        </div>
+      </section>
+
+      <section id="upload" class="card upload-card">
+        <div class="section-title compact">
+          <span class="eyebrow">1. IMPORTAÇÃO</span>
+          <h3>Envie seu CSV de campanhas</h3>
+          <p>O app tenta reconhecer automaticamente colunas como campanha, anúncio, impressões, cliques, gasto, compras/conversões e receita.</p>
+        </div>
+
+        <div class="upload-grid">
+          <label class="drop-zone" id="dropZone" for="csvInput">
+            <input id="csvInput" type="file" accept=".csv,text/csv" />
+            <span class="drop-icon">⬆️</span>
+            <strong>Arraste o CSV aqui ou clique para selecionar</strong>
+            <small>Separadores aceitos: vírgula, ponto e vírgula ou tabulação.</small>
+          </label>
+
+          <div class="mapping-panel">
+            <div class="mapping-head">
+              <strong>Status da leitura</strong>
+              <span id="fileStatus" class="pill muted">Nenhum arquivo</span>
+            </div>
+            <div id="columnMap" class="column-map empty">
+              <p>Depois do upload, as colunas reconhecidas aparecerão aqui.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboard" class="dashboard-section">
+        <div class="section-title">
+          <span class="eyebrow">2. DASHBOARD</span>
+          <h3>Resumo automático de performance</h3>
+          <p>Compare o que está puxando resultado e o que está gastando dinheiro sem retorno.</p>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="card controls-card">
+          <div class="control-group">
+            <label for="groupBySelect">Comparar por</label>
+            <select id="groupBySelect">
+              <option value="campaign">Campanha</option>
+              <option value="adset">Conjunto de anúncios</option>
+              <option value="ad">Anúncio/Criativo</option>
+              <option value="date">Data</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="metricSelect">Métrica do gráfico</label>
+            <select id="metricSelect">
+              <option value="revenue">Receita</option>
+              <option value="spend">Gasto</option>
+              <option value="roi">ROI</option>
+              <option value="ctr">CTR</option>
+              <option value="cvr">CVR</option>
+              <option value="cpa">CPA</option>
+              <option value="cpc">CPC</option>
+              <option value="conversions">Conversões</option>
+            </select>
+          </div>
+          <div class="segmented" role="group" aria-label="Tipo de gráfico">
+            <button type="button" data-chart="bar" class="active">Barras</button>
+            <button type="button" data-chart="line">Linha</button>
+            <button type="button" data-chart="pie">Pizza</button>
+          </div>
+        </div>
+
+        <div class="chart-table-grid">
+          <div class="card chart-card">
+            <div class="chart-head">
+              <div>
+                <span class="eyebrow">COMPARAÇÃO</span>
+                <h4 id="chartTitle">Principais resultados</h4>
+              </div>
+              <span id="chartHint" class="pill">Top 8</span>
+            </div>
+            <div id="chartArea" class="chart-area empty-state"></div>
+          </div>
+
+          <div class="card table-card">
+            <div class="chart-head">
+              <div>
+                <span class="eyebrow">TABELA</span>
+                <h4>Ranking comparativo</h4>
+              </div>
+              <button id="downloadSummaryBtn" class="btn small ghost" type="button">Exportar CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>Gasto</th>
+                    <th>Receita</th>
+                    <th>CTR</th>
+                    <th>CPA</th>
+                    <th>ROI</th>
+                  </tr>
+                </thead>
+                <tbody id="rankingTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="goals" class="goals-section">
+        <div class="section-title">
+          <span class="eyebrow">3. METAS</span>
+          <h3>Configure objetivos de campanha</h3>
+          <p>Use metas simples para transformar número solto em decisão: manter, pausar, testar ou escalar.</p>
+        </div>
+
+        <div class="goal-grid" id="goalGrid"></div>
+
+        <div class="card tutorial-card">
+          <div class="section-title compact">
+            <span class="eyebrow">GUIA RÁPIDO</span>
+            <h3>Como definir metas sem complicar</h3>
+          </div>
+          <div class="tutorial-grid" id="tutorialGrid"></div>
+        </div>
+      </section>
+
+      <section id="recommendations" class="recommendations-section">
+        <div class="section-title">
+          <span class="eyebrow">4. RECOMENDAÇÕES</span>
+          <h3>O que fazer com suas campanhas</h3>
+          <p>As sugestões são geradas a partir dos dados importados e das metas configuradas.</p>
+        </div>
+        <div id="recommendationList" class="recommendation-list"></div>
+      </section>
+
+      <section id="report" class="card report-card">
+        <div class="section-title compact">
+          <span class="eyebrow">5. RELATÓRIO</span>
+          <h3>Exporte um resumo para acompanhar evolução</h3>
+          <p>Gere um relatório com KPIs, gráfico, tabela resumida e recomendações. Para PDF, o navegador abrirá a impressão; escolha “Salvar como PDF”.</p>
+        </div>
+        <div class="report-actions">
+          <button id="printReportBtn" class="btn primary" type="button">Gerar PDF</button>
+          <button id="downloadReportCsvBtn" class="btn ghost" type="button">Baixar CSV do relatório</button>
+        </div>
+      </section>
+
+      <section id="printReport" class="print-report" aria-label="Relatório para impressão"></section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
